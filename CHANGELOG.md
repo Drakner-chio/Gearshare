@@ -1,6 +1,8 @@
 # GearShare
 
-## v0.3.0
+## v0.3.1
+
+The first full release of 0.3 (the 0.3.0 upload was turned down by CurseForge). Since the betas:
 
 - **Wishlist** (`/gs wish`, Ctrl-click on the minimap button):
   - **Ctrl+Alt+click** an item to put it on (or off) your wishlist: bags, chat links,
