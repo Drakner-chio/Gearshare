@@ -314,7 +314,7 @@ check(bootsDrop.results.Varian.wish == 1, "a wish arrives")
 check(Loot.BisTag(bootsDrop.results.Varian):find("wish", 1, true), "and shows as a star")
 -- learning where drops come from
 IN_INSTANCE = "Shadowfang Keep"
-FireEvent("ENCOUNTER_END", 1, "Arugal", 1, 5, 1)
+FireEvent("ENCOUNTER_END", 1069, "Arugal", 1, 5, 1)
 ROLLS[9] = { "item:112::::::::30:71" }
 FireEvent("START_LOOT_ROLL", 9, 60000)
 RunTimers(1)
@@ -329,7 +329,59 @@ check(wt:find("Boots", 1, true) and wt:find("New Ring", 1, true) and wt:find("Bi
 SlashCmdList.GEARSHARE("wish " .. MakeLink("item:112::::::::30:71"))
 check(not Wish.On(112), "/gs wish [item]: off again")
 check(not AllText(GearShareWishFrame):find("Shadowfang", 1, true), "and the window follows")
-OneForAllCharDB = nil
+
+---------------------------------------------------------------------------
+STEP("Foreverline: what goes out")
+local FL = ns.Foreverline
+local out = FL.Write()
+check(out and out.format == 1 and out.locale == "enUS", "written with format and language")
+local drop = out.drops[112]
+check(drop and drop.iid == 33 and drop.eid == 1069 and drop.instance == "Shadowfang Keep" and drop.boss == "Arugal" and drop.n == 1,
+    "a drop seen: instance and boss, by ID and name")
+check(out.drops[130] == nil, "where an item comes from by the journal alone is not a drop seen")
+local me = out.wishlists["Alex-MyRealm"]
+check(me and me.name == "Alex" and me.class == "WARRIOR" and me.faction == "Horde", "my wishlist, with my character")
+check(me.items[130] and me.items[130].from == "gs" and me.items[130].instance == "The Deadmines" and me.items[130].boss == "Sneed",
+    "a wished item with where it comes from")
+check(me.items[123] and me.items[123].from == "ofa", "OneForAll's wishes marked as such")
+check(me.items[112] == nil, "taken off: gone")
+GearShareDB.foreverline.wishlists["Twink-MyRealm"] = { name = "Twink", items = { [101] = {} } }
+FL.Write()
+check(GearShareDB.foreverline.wishlists["Twink-MyRealm"], "other characters' lists stay")
+GearShareCharDB.shareWish = false
+FL.Write()
+check(GearShareDB.foreverline.wishlists["Alex-MyRealm"] == nil, "switched off: my list goes")
+GearShareCharDB.shareWish = nil
+ns.db.shareDrops = false
+FL.Write()
+check(GearShareDB.foreverline.drops == nil, "drops switched off")
+ns.db.shareDrops = true
+-- nothing to share: nothing written
+local saveWish, saveSrc, saveFL = GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline
+GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline, OneForAllCharDB = {}, {}, nil, nil
+check(FL.Write() == nil and GearShareDB.foreverline == nil, "nothing to share: nothing there")
+GearShareCharDB.wish, ns.db.sources = saveWish, saveSrc
+
+---------------------------------------------------------------------------
+STEP("Foreverline: what comes back")
+check(Wish.SourceOf(140) == nil and not FL.HasData(), "no data addon: nothing")
+ForeverlineData = { version = 1, gearshare = {
+    drops = { [140] = { iid = 48, eid = 1, instance = { deDE = "Tiefschwarze Grotte", enUS = "Blackfathom Deeps" }, boss = { enUS = "Ghamoo-ra" } } },
+    wishes = { [101] = { "Thrall", "Alex", "Jaina" } },
+} }
+local src = Wish.SourceOf(140)
+check(src and src.instance == "Blackfathom Deeps" and src.boss == "Ghamoo-ra" and src.foreverline, "where the group saw it drop, in my language")
+LOCALE = "deDE"
+check(Wish.SourceOf(140).instance == "Tiefschwarze Grotte", "German client: the German name")
+LOCALE = nil
+local tip = ShowTooltipFor(MakeLink("item:101"))
+check(tip:find("Also wished by: Thrall, Jaina", 1, true), "who else wants it, on the tooltip (not me): " .. tip)
+GearShareCharDB.wish[140] = { slot = 13 }
+SlashCmdList.GEARSHARE("wish")
+SlashCmdList.GEARSHARE("wish")
+check(AllText(GearShareWishFrame):find("BLACKFATHOM DEEPS  ·  GHAMOO-RA", 1, true), "the wishlist window groups by it")
+GearShareCharDB.wish[140] = nil
+ForeverlineData, OneForAllCharDB = nil, nil
 
 ---------------------------------------------------------------------------
 STEP("posting the ranking")

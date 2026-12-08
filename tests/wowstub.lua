@@ -310,7 +310,11 @@ function ShowTooltipFor(link)
 end
 IN_INSTANCE = nil   -- instance name when inside one
 function IsInInstance() return IN_INSTANCE ~= nil, IN_INSTANCE and "party" or "none" end
-function GetInstanceInfo() return IN_INSTANCE end
+IN_INSTANCE_ID = 33
+function GetInstanceInfo() return IN_INSTANCE, "party", 1, "Normal", 5, 0, false, IN_INSTANCE and IN_INSTANCE_ID end
+function UnitName(unit) if unit == "player" then return PLAYER.name end end
+function GetRealmName() return "MyRealm" end
+function UnitFactionGroup() return "Horde" end
 JOURNAL = nil       -- { instance =, boss = } when the game's journal is open
 function EJ_GetInstanceInfo() return JOURNAL and JOURNAL.instance end
 function EJ_GetEncounterInfo() return JOURNAL and JOURNAL.boss end

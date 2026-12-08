@@ -103,14 +103,17 @@ end
 function W.SourceOf(itemID)
     local e = W.List()[itemID]
     if e and e.source then return e.source end
-    return ns.db and ns.db.sources and ns.db.sources[itemID]
+    local learned = ns.db and ns.db.sources and ns.db.sources[itemID]
+    if learned then return learned end
+    -- what the group saw drop, from Foreverline
+    return ns.Foreverline and ns.Foreverline.Source(itemID)
 end
 
 -- The last boss killed, to tell where a drop came from
-local lastBoss, lastBossTime
-ns.On("ENCOUNTER_END", function(_, name, _, _, success)
+local lastBoss, lastBossID, lastBossTime
+ns.On("ENCOUNTER_END", function(encounterID, name, _, _, success)
     if Plain(success) == 1 or Plain(success) == true then
-        lastBoss, lastBossTime = Plain(name), ns.Now()
+        lastBoss, lastBossID, lastBossTime = Plain(name), tonumber(Plain(encounterID)), ns.Now()
     end
 end)
 
@@ -120,10 +123,20 @@ function W.Learn(itemID)
     if not (itemID and ns.db) then return end
     local inInstance = IsInInstance and IsInInstance()
     if not inInstance then return end
-    local instance = GetInstanceInfo and Plain((GetInstanceInfo()))
+    if not GetInstanceInfo then return end
+    local info = { GetInstanceInfo() }
+    local instance = Plain(info[1])
     if not instance then return end
-    local boss = (lastBossTime and ns.Now() - lastBossTime < 300) and lastBoss or nil
-    Learned()[itemID] = { instance = instance, boss = boss }
+    local recent = lastBossTime and ns.Now() - lastBossTime < 300
+    local old = Learned()[itemID]
+    -- seen = from a real drop (only those go to Foreverline); iid = the instance's
+    -- map ID and eid = the boss's encounter ID, the same in every language
+    Learned()[itemID] = {
+        instance = instance, boss = recent and lastBoss or nil,
+        iid = tonumber(Plain(info[8])), eid = recent and lastBossID or nil,
+        seen = true, n = ((old and old.seen and old.n) or 0) + 1, t = time and time() or 0,
+    }
+    if ns.Foreverline then ns.Foreverline.Write() end
 end
 
 ---------------------------------------------------------------------------
@@ -161,6 +174,7 @@ function W.Toggle(link)
 end
 
 function W.Changed()
+    if ns.Foreverline then ns.Foreverline.Write() end
     if ns.WishWindow and ns.WishWindow.Refresh then ns.WishWindow:Refresh() end
     if ns.LootWindow and ns.LootWindow.Refresh then ns.LootWindow:Refresh() end
 end
@@ -199,11 +213,17 @@ local function TooltipLine(tooltip)
     if not (tooltip and tooltip.GetItem) then return end
     local _, link = tooltip:GetItem()
     link = Plain(link)
-    local on = link and W.On(ns.Gear.ItemID(link))
-    if not on then return end
+    if not link then return end
+    local on = W.On(ns.Gear.ItemID(link))
     local c = T.C.accent
-    tooltip:AddLine("|A:auctionhouse-icon-favorite:12:12|a " .. (on == "ofa" and L["On your wishlist (OneForAll)"] or L["On your wishlist (GearShare)"]),
-        c[1], c[2], c[3])
+    if on then
+        tooltip:AddLine("|A:auctionhouse-icon-favorite:12:12|a " .. (on == "ofa" and L["On your wishlist (OneForAll)"] or L["On your wishlist (GearShare)"]),
+            c[1], c[2], c[3])
+    end
+    local others = ns.Foreverline and ns.Foreverline.Wishers(ns.Gear.ItemID(link))
+    if others and #others > 0 then
+        tooltip:AddLine(L["Also wished by: %s"]:format(table.concat(others, ", ")), c[1], c[2], c[3], true)
+    end
 end
 
 local function HookTooltips()

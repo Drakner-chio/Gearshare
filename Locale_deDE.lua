@@ -123,4 +123,11 @@ ns.TRANSLATIONS.deDE = {
     ["your wishlist; with an item: on/off the list"] = "deine Wunschliste; mit Item: auf/von der Liste",
     ["Use OneForAll's wishlist too"] = "OneForAll-Wunschliste mitnutzen",
     ["Ctrl-click: wishlist"] = "Strg-Klick: Wunschliste",
+
+    -- Foreverline
+    ["Share where items drop (no names)"] = "Teilen, wo Items droppen (ohne Namen)",
+    ["Show this character's wishlist to the group"] = "Wunschliste dieses Charakters der Gruppe zeigen",
+    ["The Foreverline app puts it on %s when you log out or /reload."] = "Die Foreverline-App stellt es beim Ausloggen oder /reload auf %s.",
+    ["Goes up once the Foreverline app is out."] = "Geht hoch, sobald die Foreverline-App da ist.",
+    ["Also wished by: %s"] = "Auch gewünscht von: %s",
 }

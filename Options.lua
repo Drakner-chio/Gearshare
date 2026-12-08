@@ -80,8 +80,25 @@ local function Build()
         function(v) ns.db.groupScale = v; ns.GroupWindow:ApplySettings() end,
         0.7, 1.5, 0.05, Percent)
 
-    -- General
+    -- Foreverline
     y = y - 74
+    local fl = T.Card(frame, "Foreverline", PAD, y, cw, 104)
+    controls[#controls + 1] = T.Switch(fl, "Share where items drop (no names)", 16, -34,
+        function() return ns.db.shareDrops ~= false end,
+        function(v) ns.db.shareDrops = v; ns.Foreverline.Write() end)
+    controls[#controls + 1] = T.Switch(fl, "Show this character's wishlist to the group", 16, -60,
+        function() return ns.Foreverline.SharesWishlist() end,
+        function(v) GearShareCharDB = GearShareCharDB or {}; GearShareCharDB.shareWish = v; ns.Foreverline.Write() end)
+    local flNote = T.Text(fl, "", 11, C.faint, true)
+    flNote:SetPoint("TOPLEFT", 16, -84)
+    flNote:SetWidth(cw - 32)
+    controls[#controls + 1] = { Refresh = function()
+        flNote:SetText(ns.Foreverline.LIVE and L["The Foreverline app puts it on %s when you log out or /reload."]:format(ns.Foreverline.URL)
+            or L["Goes up once the Foreverline app is out."])
+    end }
+
+    -- General
+    y = y - 114
     local gen = T.Card(frame, "General", PAD, y, cw, 146)
     controls[#controls + 1] = T.Switch(gen, "Minimap button", 16, -34,
         function() return ns.db.minimapButton end,

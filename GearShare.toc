@@ -5,7 +5,7 @@
 ## Author: Drakner-chio
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\GearShare\media\Logo
-## OptionalDeps: Pawn, NaowhForever, NaowhForever_BiS, OneForAll
+## OptionalDeps: Pawn, NaowhForever, NaowhForever_BiS, OneForAll, ForeverlineData
 ## SavedVariables: GearShareDB
 ## SavedVariablesPerCharacter: GearShareCharDB
 ## AddonCompartmentFunc: GearShare_OnCompartmentClick
@@ -25,4 +25,5 @@ LootWindow.lua
 GroupWindow.lua
 Wishlist.lua
 WishWindow.lua
+Foreverline.lua
 Options.lua
