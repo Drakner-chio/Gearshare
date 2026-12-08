@@ -1,5 +1,17 @@
 # GearShare
 
+## v0.4.0
+
+- **Ready for Foreverline** (the coming Foreverline app puts it on foreverline.de; nothing is
+  uploaded until the app is out):
+  - **Where items drop:** drops GearShare sees in a dungeon (instance and the boss killed just
+    before) are written to its saved file for the app – no names. What the whole group saw comes
+    back, so "Where from: not known yet" fills in on its own.
+  - **Wishlists for the group:** each character's wishlist (with where the items come from)
+    goes up for the group's planning page, seen only by members of the group's Discord. Items
+    others want show on the tooltip ("Also wished by: …").
+  - Both can be switched off in *Settings → Foreverline* (the wishlist per character).
+
 ## v0.3.1
 
 The first full release of 0.3 (the 0.3.0 upload was turned down by CurseForge). Since the betas:

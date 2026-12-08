@@ -44,6 +44,24 @@ BiS list, nil when off or not on it) and `StatWeights.For`, `.ActiveSpec`, `.Spe
 whole character, so GearShare doesn't use it: it takes `Worth` of the new item and of what is
 worn in the slot, like Pawn's values.
 
+## Foreverline (0.4.0, Foreverline.lua)
+
+- Addons can't go online: GearShare writes `GearShareDB.foreverline` (account-wide file
+  `WTF/Account/<ACCOUNT>/SavedVariables/GearShare.lua`) on every wishlist change, every drop seen,
+  login and logout; nil when there is nothing to share. Format 1 is described at the top of
+  `Foreverline.lua`: `drops[itemID] = { iid, eid, instance, boss, n, t }` (only drops really seen,
+  `db.sources[id].seen`; `iid` = GetInstanceInfo's 8th value, `eid` = ENCOUNTER_END's encounter ID,
+  both language-free) and `wishlists["<name>-<realm>"] = { name, realm, class, faction, updated,
+  items[itemID] = { slot, from = "gs"|"ofa", iid, eid, instance, boss | profession, added, have } }`.
+  Each character writes only its own entry; the others stay.
+- Switches: `GearShareDB.shareDrops` (account), `GearShareCharDB.shareWish` (character).
+- Back in: `ForeverlineData.gearshare = { drops = { [itemID] = { iid, eid, instance = {<locale> = name},
+  boss = {…} } }, wishes = { [itemID] = { names } } }` from the data addon the app writes. Drops fill
+  `Wish.SourceOf` after own sources; wishes go on the tooltip.
+- `ns.Foreverline.LIVE = false` until the app and the pages are out (only the wording changes).
+  Change the format → bump `F.FORMAT` and tell the Foreverline side (project doc
+  `claude/foreverline-gearshare.md`).
+
 ## OneForAll
 
 OneForAll keeps its namespace private and handles its own item clicks, so GearShare reads
