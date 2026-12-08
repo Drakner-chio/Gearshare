@@ -1,5 +1,11 @@
 # GearShare
 
+## v0.4.1
+
+- **Foreverline is live:** the Foreverline app puts your shared drops and wishlist on
+  foreverline.de/gearshare (seen only by the group's Discord members). The settings say so now.
+- The items go up with their name, icon and quality, so the site shows them by name.
+
 ## v0.4.0
 
 - **Ready for Foreverline** (the coming Foreverline app puts it on foreverline.de; nothing is

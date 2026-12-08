@@ -12,6 +12,7 @@
 --     eid = 1144,                      the boss's encounter ID (ENCOUNTER_END), nil when no boss died just before
 --     instance = "...", boss = "...",  names in `locale`
 --     n = 3, t = 1796680000,           times seen, time() last seen
+--     name = "...", i = 133071, q = 3, the item's name in `locale`, icon file ID, quality (when known)
 --   } },
 --   wishlists = { ["<name>-<realm>"] = {   one per character that shares its wishlist
 --     name, realm, class = "WARRIOR", faction = "Horde", updated = time(),
@@ -21,6 +22,7 @@
 --       iid, eid, instance, boss,      where from, when known
 --       profession = "...",            or the profession that makes it
 --       added = time(), have = true,   when it went on the list; already owned
+--       name, i, q                     as in drops
 --     } },
 --   } },
 -- }
@@ -40,7 +42,7 @@ ns.Foreverline = F
 
 F.FORMAT = 1
 F.URL = "foreverline.de/gearshare"
-F.LIVE = false   -- true once the Foreverline app and the GearShare pages on the site are out
+F.LIVE = true    -- the Foreverline app and the GearShare pages on the site are out
 
 local function Char()
     GearShareCharDB = GearShareCharDB or {}
@@ -70,6 +72,31 @@ local function Have(id)
     return ok and (tonumber(n) or 0) > 0 or nil
 end
 
+-- Item name (in my language), icon file ID and quality, for the site. The name
+-- may not be there yet: then the game is asked for it and the file is written
+-- again once it comes.
+local pendingNames = false
+local function ItemFields(e, id)
+    local name, icon, quality
+    if C_Item and C_Item.GetItemNameByID then name = C_Item.GetItemNameByID(id) end
+    if C_Item and C_Item.GetItemIconByID then icon = C_Item.GetItemIconByID(id) end
+    if C_Item and C_Item.GetItemQualityByID then quality = C_Item.GetItemQualityByID(id) end
+    if not name or not quality then
+        local info = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+        if info then
+            local n, _, q, _, _, _, _, _, _, tex = info(id)
+            name, quality, icon = name or n, quality or q, icon or tex
+        end
+    end
+    name, icon, quality = Plain(name), tonumber(Plain(icon)), tonumber(Plain(quality))
+    if type(name) == "string" and name ~= "" then e.name = name else
+        pendingNames = true
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    end
+    e.i, e.q = icon, quality
+    return e
+end
+
 local function SourceFields(e, src)
     if not src then return e end
     if src.instance then
@@ -84,8 +111,8 @@ end
 local function MyWishlist()
     local items = {}
     for id, entry in pairs(ns.Wish.List()) do
-        items[id] = SourceFields({ slot = entry.slot, from = "gs", added = entry.added, have = Have(id) },
-            entry.source or (ns.db.sources and ns.db.sources[id]))
+        items[id] = ItemFields(SourceFields({ slot = entry.slot, from = "gs", added = entry.added, have = Have(id) },
+            entry.source or (ns.db.sources and ns.db.sources[id])), id)
     end
     local ofa = ns.Wish.OneForAll()
     if ofa then
@@ -93,8 +120,8 @@ local function MyWishlist()
             if type(id) == "number" and not items[id] then
                 local _, _, _, equipLoc = ((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant)(id)
                 local slots = ns.Gear.SlotsFor(equipLoc)
-                items[id] = SourceFields({ slot = slots and slots[1], from = "ofa", have = Have(id) },
-                    ns.db.sources and ns.db.sources[id])
+                items[id] = ItemFields(SourceFields({ slot = slots and slots[1], from = "ofa", have = Have(id) },
+                    ns.db.sources and ns.db.sources[id]), id)
             end
         end
     end
@@ -112,13 +139,14 @@ function F.Write()
     local db = ns.db
     if not db then return nil end
     local old = type(db.foreverline) == "table" and db.foreverline or {}
+    pendingNames = false
     local out = { format = F.FORMAT, version = F.Version(), locale = GetLocale and GetLocale() or "enUS" }
 
     if F.SharesDrops() then
         local drops = {}
         for id, s in pairs(db.sources or {}) do
             if type(s) == "table" and s.seen and s.iid then
-                drops[id] = { iid = s.iid, eid = s.eid, instance = s.instance, boss = s.boss, n = s.n or 1, t = s.t }
+                drops[id] = ItemFields({ iid = s.iid, eid = s.eid, instance = s.instance, boss = s.boss, n = s.n or 1, t = s.t }, id)
             end
         end
         if next(drops) then out.drops = drops end
@@ -183,6 +211,14 @@ function F.Wishers(itemID)
 end
 
 function F.HasData() return Data() ~= nil end
+
+-- Names that were missing came in: write once more (a moment later, all at once)
+local rewriting = false
+ns.On("GET_ITEM_INFO_RECEIVED", function()
+    if not pendingNames or rewriting then return end
+    rewriting = true
+    ns.After(2, function() rewriting = false; F.Write() end)
+end)
 
 ns.On("PLAYER_LOGIN", function() F.Write() end)
 ns.On("PLAYER_LOGOUT", function() F.Write() end)

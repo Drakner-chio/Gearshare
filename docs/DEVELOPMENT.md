@@ -58,7 +58,9 @@ worn in the slot, like Pawn's values.
 - Back in: `ForeverlineData.gearshare = { drops = { [itemID] = { iid, eid, instance = {<locale> = name},
   boss = {…} } }, wishes = { [itemID] = { names } } }` from the data addon the app writes. Drops fill
   `Wish.SourceOf` after own sources; wishes go on the tooltip.
-- `ns.Foreverline.LIVE = false` until the app and the pages are out (only the wording changes).
+- Each drop and wished item also carries `name` (in `locale`), `i` (icon file ID) and `q` (quality)
+  when the game has them; a missing name is asked for and written once GET_ITEM_INFO_RECEIVED comes (0.4.1).
+- `ns.Foreverline.LIVE = true` since 0.4.1 (the app and the pages are out; only the wording changes).
   Change the format → bump `F.FORMAT` and tell the Foreverline side (project doc
   `claude/foreverline-gearshare.md`).
 

@@ -336,6 +336,7 @@ local FL = ns.Foreverline
 local out = FL.Write()
 check(out and out.format == 1 and out.locale == "enUS", "written with format and language")
 local drop = out.drops[112]
+check(drop.name == "New Ring" and drop.q == 4 and drop.i == 134400, "with the item's name, quality and icon")
 check(drop and drop.iid == 33 and drop.eid == 1069 and drop.instance == "Shadowfang Keep" and drop.boss == "Arugal" and drop.n == 1,
     "a drop seen: instance and boss, by ID and name")
 check(out.drops[130] == nil, "where an item comes from by the journal alone is not a drop seen")
@@ -344,6 +345,14 @@ check(me and me.name == "Alex" and me.class == "WARRIOR" and me.faction == "Hord
 check(me.items[130] and me.items[130].from == "gs" and me.items[130].instance == "The Deadmines" and me.items[130].boss == "Sneed",
     "a wished item with where it comes from")
 check(me.items[123] and me.items[123].from == "ofa", "OneForAll's wishes marked as such")
+check(me.items[130].name == "Boots", "wishes with their name too")
+NOT_LOADED[130] = true
+local fresh = FL.Write().wishlists["Alex-MyRealm"].items[130]
+check(fresh.name == nil, "a name the game hasn't sent yet: left out")
+NOT_LOADED[130] = nil
+FireEvent("GET_ITEM_INFO_RECEIVED", 130)
+RunTimers(3)
+check(GearShareDB.foreverline.wishlists["Alex-MyRealm"].items[130].name == "Boots", "and written once it comes")
 check(me.items[112] == nil, "taken off: gone")
 GearShareDB.foreverline.wishlists["Twink-MyRealm"] = { name = "Twink", items = { [101] = {} } }
 FL.Write()
@@ -359,6 +368,7 @@ ns.db.shareDrops = true
 -- nothing to share: nothing written
 local saveWish, saveSrc, saveFL = GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline
 GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline, OneForAllCharDB = {}, {}, nil, nil
+check(FL.LIVE, "Foreverline is live")
 check(FL.Write() == nil and GearShareDB.foreverline == nil, "nothing to share: nothing there")
 GearShareCharDB.wish, ns.db.sources = saveWish, saveSrc
 
