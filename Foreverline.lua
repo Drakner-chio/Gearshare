@@ -18,7 +18,8 @@
 --     name, realm, class = "WARRIOR", faction = "Horde", updated = time(),
 --     items = { [itemID] = {
 --       slot = 1,                      inventory slot it goes into
---       from = "gs" | "ofa",           GearShare's list or OneForAll's
+--       from = "gs" | "naowh" | "ofa", GearShare's list, Naowh's BiS list or OneForAll's
+--       rank = 1,                      for "naowh": 1 = BiS, 2 = second pick ...
 --       iid, eid, instance, boss,      where from, when known
 --       profession = "...",            or the profession that makes it
 --       added = time(), have = true,   when it went on the list; already owned
@@ -114,15 +115,16 @@ local function MyWishlist()
         items[id] = ItemFields(SourceFields({ slot = entry.slot, from = "gs", added = entry.added, have = Have(id) },
             entry.source or (ns.db.sources and ns.db.sources[id])), id)
     end
-    local ofa = ns.Wish.OneForAll()
-    if ofa then
-        for id in pairs(ofa) do
-            if type(id) == "number" and not items[id] then
+    for id, e in pairs(ns.Wish.Others()) do
+        if not items[id] then
+            local slot = e.slot
+            if not slot then
                 local _, _, _, equipLoc = ((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant)(id)
                 local slots = ns.Gear.SlotsFor(equipLoc)
-                items[id] = ItemFields(SourceFields({ slot = slots and slots[1], from = "ofa", have = Have(id) },
-                    ns.db.sources and ns.db.sources[id]), id)
+                slot = slots and slots[1]
             end
+            items[id] = ItemFields(SourceFields({ slot = slot, from = e.from, rank = e.rank, have = Have(id) },
+                ns.db.sources and ns.db.sources[id]), id)
         end
     end
     local _, class = UnitClass("player")

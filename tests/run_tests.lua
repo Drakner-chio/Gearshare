@@ -394,6 +394,35 @@ GearShareCharDB.wish[140] = nil
 ForeverlineData, OneForAllCharDB = nil, nil
 
 ---------------------------------------------------------------------------
+STEP("Naowh's BiS list as wishes")
+InstallNaowh()
+NAOWH_LIST = { slots = { [1] = 7719, [11] = 112 }, extra = { [1] = { 102, 101 } } }
+FireEvent("PLAYER_LOGIN")
+FAKE_TIME = FAKE_TIME + 5
+check(Wish.On(7719) == "naowh" and Wish.Naowh()[7719].rank == 1, "my Naowh BiS counts as a wish")
+check(Wish.Naowh()[101].rank == 3 and Wish.Naowh()[101].slot == 1, "backups with their rank")
+check(ShowTooltipFor(MakeLink("item:7719")):find("On your BiS list (Naowh)", 1, true), "said on the tooltip")
+check(eval(7719).wish == nil, "a Naowh pick shows as BiS in the ranking, not as a wish too")
+GearShareWishFrame:Hide()
+SlashCmdList.GEARSHARE("wish")
+local wn = AllText(GearShareWishFrame)
+check(wn:find("Raging Berserker's Helm", 1, true) and wn:find("BiS|r |cff8a909b(Naowh)", 1, true), "in the wishlist window, marked")
+check(wn:find("3. pick", 1, true), "with the backup's rank")
+local up = FL.Write().wishlists["Alex-MyRealm"].items[7719]
+check(up and up.from == "naowh" and up.rank == 1 and up.slot == 1, "goes to Foreverline as from = naowh")
+NAOWH_BIS_ON = false
+FAKE_TIME = FAKE_TIME + 5
+check(Wish.On(7719) == nil, "Naowh's BiS List switched off: nothing")
+NAOWH_BIS_ON = nil
+ns.db.useNaowh = false
+FAKE_TIME = FAKE_TIME + 5
+check(Wish.On(7719) == nil, "switched off in GearShare: nothing")
+ns.db.useNaowh = true
+RemoveNaowh()
+NaowhForever = nil
+FAKE_TIME = FAKE_TIME + 5
+
+---------------------------------------------------------------------------
 STEP("posting the ranking")
 CHAT = {}
 Loot:Announce(d)

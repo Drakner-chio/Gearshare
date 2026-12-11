@@ -1,5 +1,12 @@
 # GearShare
 
+## v0.5.0
+
+- **Your Naowh BiS list counts as your wishlist:** with Naowh Forever's BiS List on, your picks
+  (BiS and backups, per slot) show up in GearShare's wishlist window, on the tooltip ("On your BiS
+  list (Naowh)") and go to Foreverline with your wishlist. GearShare only reads them – change them
+  in Naowh (`/nfbis`). In the ranking they keep showing as ★ BiS. Switch in *Settings → General*.
+
 ## v0.4.1
 
 - **Foreverline is live:** the Foreverline app puts your shared drops and wishlist on

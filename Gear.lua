@@ -297,7 +297,9 @@ function G.Evaluate(link, canNeed)
     local slots = G.SlotsFor(equipLoc)
     if not slots then return { status = "-" } end
     local bis = G.BisRank(link)
-    local wish = ns.Wish and ns.Wish.On(G.ItemID(link)) and 1 or nil
+    -- (Naowh's BiS picks show as BiS already, not as a wish too)
+    local on = ns.Wish and ns.Wish.On(G.ItemID(link))
+    local wish = (on and on ~= "naowh") and 1 or nil
     if canNeed == false then return { status = "X", reason = "need", slot = slots[1], bis = bis, wish = wish } end
 
     local newIlvl = G.ItemLevel(link)

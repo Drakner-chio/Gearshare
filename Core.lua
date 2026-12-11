@@ -24,6 +24,7 @@ local DEFAULTS = {
     minimapAngle = 215,
     minQuality = 2,        -- drops from this quality on are listed (2 uncommon, 3 rare, 4 epic)
     useOneForAll = true,
+    useNaowh = true,       -- Naowh's BiS list counts as wishes
     shareDrops = true,     -- where items drop goes to Foreverline (no names)   -- OneForAll's wishlist counts as mine
     source = "auto",       -- rate with: "auto" (Pawn, else Naowh), "pawn", "naowh"
 }

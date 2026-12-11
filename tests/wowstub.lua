@@ -260,8 +260,10 @@ end
 ---------------------------------------------------------------------------
 BIS = {}   -- [itemID] = rank on my BiS list
 function InstallNaowh()
+    NAOWH_LIST = NAOWH_LIST or { slots = {}, extra = {} }
     NaowhForever = {
         IsBisItem = function(id) return BIS[id] end,
+        BiS = { On = function() return NAOWH_BIS_ON ~= false end, Lists = { List = function() return NAOWH_LIST end } },
         StatWeights = {
             For = function(key) return { str = 1 } end,
             ActiveSpec = function() return "arms-warrior" end,

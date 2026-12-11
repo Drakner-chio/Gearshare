@@ -118,7 +118,7 @@ ns.TRANSLATIONS.deDE = {
     ["Where from: not known yet"] = "Herkunft noch unbekannt",
     ["you have it"] = "hast du",
     ["From OneForAll's wishlist: remove it there (Armory > Gear Planner)."] = "Aus der Wunschliste von OneForAll: dort entfernen (Waffenkammer > Ausrüstungsplaner).",
-    ["Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). OneForAll's wishlist shows up here by itself."] = "Deine Wunschliste ist leer. Strg+Alt+Klick auf ein Item (Taschen, Chat, Journal, AtlasLoot, Berufe), oder mit der Maus darauf zeigen und deine GearShare-Taste drücken (Tastaturbelegung > AddOns). Die Wunschliste von OneForAll erscheint hier von selbst.",
+    ["Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). OneForAll's wishlist and your Naowh BiS list show up here by themselves."] = "Deine Wunschliste ist leer. Strg+Alt+Klick auf ein Item (Taschen, Chat, Journal, AtlasLoot, Berufe), oder mit der Maus darauf zeigen und deine GearShare-Taste drücken (Tastaturbelegung > AddOns). Die Wunschliste von OneForAll und deine Naowh-BiS-Liste erscheinen hier von selbst.",
     ["Ctrl+Alt+click: on/off"] = "Strg+Alt+Klick: auf/von der Liste",
     ["your wishlist; with an item: on/off the list"] = "deine Wunschliste; mit Item: auf/von der Liste",
     ["Use OneForAll's wishlist too"] = "OneForAll-Wunschliste mitnutzen",
@@ -130,4 +130,9 @@ ns.TRANSLATIONS.deDE = {
     ["The Foreverline app puts it on %s when you log out or /reload."] = "Die Foreverline-App stellt es beim Ausloggen oder /reload auf %s.",
     ["Goes up once the Foreverline app is out."] = "Geht hoch, sobald die Foreverline-App da ist.",
     ["Also wished by: %s"] = "Auch gewünscht von: %s",
+
+    -- Naowh-BiS-Liste als Wünsche
+    ["On your BiS list (Naowh)"] = "Auf deiner BiS-Liste (Naowh)",
+    ["From your Naowh BiS list: change it there (/nfbis)."] = "Aus deiner Naowh-BiS-Liste: dort ändern (/nfbis).",
+    ["Use Naowh's BiS list too"] = "Naowh-BiS-Liste mitnutzen",
 }

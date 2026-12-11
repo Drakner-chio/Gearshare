@@ -64,6 +64,13 @@ worn in the slot, like Pawn's values.
   Change the format → bump `F.FORMAT` and tell the Foreverline side (project doc
   `claude/foreverline-gearshare.md`).
 
+## Naowh's BiS list as wishes (0.5.0)
+
+`Wish.Naowh()` reads `NaowhForever.BiS.Lists.List()` (the active list: `slots[slot] = itemID` = BiS,
+`extra[slot] = { itemID, ... }` = backups) while `NaowhForever.BiS.On()`; cached 2 s. `Wish.Others()`
+merges it with OneForAll's list for the window and Foreverline (`from = "naowh"`, `rank`).
+Switch `GearShareDB.useNaowh`. Naowh picks don't set `wish` in verdicts (they show as BiS already).
+
 ## OneForAll
 
 OneForAll keeps its namespace private and handles its own item clicks, so GearShare reads

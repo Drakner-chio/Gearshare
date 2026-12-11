@@ -39,11 +39,62 @@ function W.OneForAll()
     return type(list) == "table" and list or nil
 end
 
--- "gs" (mine), "ofa" (OneForAll's) or nil
+---------------------------------------------------------------------------
+-- Naowh Forever's BiS list (your picks per slot: the BiS, then your backups),
+-- read straight from it while its BiS List is on; GearShare never changes it.
+-- { [itemID] = { slot, rank } }, rank 1 = BiS
+---------------------------------------------------------------------------
+local naowhCache, naowhTime
+function W.Naowh()
+    if ns.db and ns.db.useNaowh == false then return nil end
+    local nf = ns.Gear.NF and ns.Gear.NF()
+    local B = nf and nf.BiS
+    local lists = B and B.Lists
+    if not (lists and lists.List and B.On) then return nil end
+    local now = ns.Now()
+    if naowhCache and naowhTime and now - naowhTime < 2 then return naowhCache end
+    local okOn, on = pcall(B.On)
+    if not (okOn and on) then return nil end
+    local ok, list = pcall(lists.List)
+    if not (ok and type(list) == "table" and type(list.slots) == "table") then return nil end
+    local out = {}
+    local function Put(id, slot, rank)
+        id = tonumber(id)
+        if id and (not out[id] or rank < out[id].rank) then out[id] = { slot = tonumber(slot), rank = rank } end
+    end
+    for slot, id in pairs(list.slots) do Put(id, slot, 1) end
+    for slot, more in pairs(type(list.extra) == "table" and list.extra or {}) do
+        if type(more) == "table" then
+            for i, id in ipairs(more) do Put(id, slot, i + 1) end
+        end
+    end
+    naowhCache, naowhTime = out, now
+    return out
+end
+
+-- The wishes from other addons: { [itemID] = { from = "naowh" | "ofa", slot, rank } }
+function W.Others()
+    local out = {}
+    local naowh = W.Naowh()
+    if naowh then
+        for id, e in pairs(naowh) do out[id] = { from = "naowh", slot = e.slot, rank = e.rank } end
+    end
+    local ofa = W.OneForAll()
+    if ofa then
+        for id in pairs(ofa) do
+            if type(id) == "number" and not out[id] then out[id] = { from = "ofa" } end
+        end
+    end
+    return out
+end
+
+-- "gs" (mine), "naowh" (Naowh's BiS list), "ofa" (OneForAll's) or nil
 function W.On(itemID)
     itemID = tonumber(itemID)
     if not itemID then return nil end
     if W.List()[itemID] then return "gs" end
+    local naowh = W.Naowh()
+    if naowh and naowh[itemID] then return "naowh" end
     local ofa = W.OneForAll()
     if ofa and ofa[itemID] then return "ofa" end
     return nil
@@ -217,7 +268,9 @@ local function TooltipLine(tooltip)
     local on = W.On(ns.Gear.ItemID(link))
     local c = T.C.accent
     if on then
-        tooltip:AddLine("|A:auctionhouse-icon-favorite:12:12|a " .. (on == "ofa" and L["On your wishlist (OneForAll)"] or L["On your wishlist (GearShare)"]),
+        local text = on == "ofa" and L["On your wishlist (OneForAll)"]
+            or on == "naowh" and L["On your BiS list (Naowh)"] or L["On your wishlist (GearShare)"]
+        tooltip:AddLine("|A:auctionhouse-icon-favorite:12:12|a " .. text,
             c[1], c[2], c[3])
     end
     local others = ns.Foreverline and ns.Foreverline.Wishers(ns.Gear.ItemID(link))

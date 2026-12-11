@@ -34,7 +34,7 @@ end
 local function Build()
     wipe(lines)
     local groups, order = {}, {}
-    local function Put(id, from)
+    local function Put(id, from, otherSlot, rank)
         local src = ns.Wish.SourceOf(id)
         local key, label
         if src and src.instance then
@@ -53,15 +53,12 @@ local function Build()
         local _, _, _, equipLoc = ItemInfo(id)
         local slots = ns.Gear.SlotsFor(equipLoc)
         local entry = ns.Wish.List()[id]
-        local slot = (entry and entry.slot) or (slots and slots[1])
-        table.insert(groups[key].items, { id = id, from = from, slot = slot })
+        local slot = (entry and entry.slot) or otherSlot or (slots and slots[1])
+        table.insert(groups[key].items, { id = id, from = from, slot = slot, rank = rank })
     end
     for id in pairs(ns.Wish.List()) do Put(id, "gs") end
-    local ofa = ns.Wish.OneForAll()
-    if ofa then
-        for id in pairs(ofa) do
-            if type(id) == "number" and not ns.Wish.List()[id] then Put(id, "ofa") end
-        end
+    for id, e in pairs(ns.Wish.Others()) do
+        if not ns.Wish.List()[id] then Put(id, e.from, e.slot, e.rank) end
     end
     table.sort(order)
     for _, key in ipairs(order) do
@@ -106,6 +103,8 @@ local function NewRow()
         if link then GameTooltip:SetHyperlink(link) else GameTooltip:SetText("item " .. self.item.id) end
         if self.item.from == "ofa" then
             GameTooltip:AddLine(L["From OneForAll's wishlist: remove it there (Armory > Gear Planner)."], C.muted[1], C.muted[2], C.muted[3], true)
+        elseif self.item.from == "naowh" then
+            GameTooltip:AddLine(L["From your Naowh BiS list: change it there (/nfbis)."], C.muted[1], C.muted[2], C.muted[3], true)
         end
         GameTooltip:Show()
     end)
@@ -151,7 +150,9 @@ local function Paint()
             r.icon:Show()
             r.bg:SetColorTexture(0, 0, 0, 0)
             local mark = Have(line.id) and ("  |cff5cd97a" .. L["you have it"] .. "|r") or ""
-            local ofa = line.from == "ofa" and "  |cff8a909b(OneForAll)|r" or ""
+            local ofa = line.from == "ofa" and "  |cff8a909b(OneForAll)|r"
+                or line.from == "naowh" and ("  |cffff8a1a" .. (line.rank == 1 and "BiS" or L["%d. pick"]:format(line.rank or 2)) .. "|r |cff8a909b(Naowh)|r")
+                or ""
             r.text:SetText("|cff" .. hex .. (name or ("item " .. line.id)) .. "|r" .. ofa .. mark)
             r.slot:SetText(line.slot and ns.Gear.SLOT_NAME[line.slot] and L[ns.Gear.SLOT_NAME[line.slot]] or "")
             r.remove:SetShown(line.from == "gs")
@@ -172,7 +173,7 @@ local function Create()
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta * 3; Paint() end)
 
-    empty = T.Text(body, "Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). OneForAll's wishlist shows up here by itself.", 12, C.muted)
+    empty = T.Text(body, "Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). OneForAll's wishlist and your Naowh BiS list show up here by themselves.", 12, C.muted)
     empty:SetPoint("TOPLEFT", 4, -4)
     empty:SetWidth(WIDTH - 28)
     empty:SetWordWrap(true)
