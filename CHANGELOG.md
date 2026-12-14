@@ -4,11 +4,8 @@
 
 - **`/gs journal` reads the game's dungeon journal:** every instance, boss and its loot, once, in
   small steps so the game doesn't stall. Wishes and drops of unknown origin then find their
-  instance and boss there, and it goes to Foreverline as a source of where items drop (with the
-  drops switch). If the journal has no loot for Forever's instances, GearShare says so.
-- **Wishes go to Foreverline with an auction price** when an auction addon is there (Auctionator,
-  TradeSkillMaster, Auctioneer, AHAtlas or Hammerprice – the same ones Craftline asks).
-- Where an item comes from, as learned from Foreverline, no longer goes back up with your wishlist.
+  instance and boss there. If the journal has no loot for Forever's instances, GearShare says so.
+- Internal changes for our group's companion tools. Nothing else changes for you in the game.
 
 ## v0.5.0
 
