@@ -365,6 +365,22 @@ C_EncounterJournal = {
     GetLootInfoByIndex = function(i) local id = ejBoss and ejBoss.items[i]; return id and { itemID = id } end,
 }
 
+-- The game's tooltip data: TOOLTIP_DATA[itemID] = { lines }
+TOOLTIP_DATA = {}
+C_TooltipInfo = {
+    GetItemByID = function(id)
+        local it = ITEMS[id]
+        if not it or NOT_LOADED[id] then return { lines = { { leftText = "Retrieving item information", leftColor = { r = 1, g = 0, b = 0 } } } } end
+        local lines = TOOLTIP_DATA[id] or {
+            { leftText = it.name, leftColor = { GetRGB = function() return 0, 0.439, 0.867 end } },
+            { leftText = "Head", leftColor = { r = 1, g = 1, b = 1 }, rightText = "Plate", rightColor = { r = 1, g = 1, b = 1 } },
+            { leftText = "" },
+            { leftText = "Equip: something " .. string.rep("x", 200), leftColor = { r = 0.118, g = 1, b = 0 } },
+        }
+        return { lines = lines }
+    end,
+}
+
 function FireEvent(event, ...)
     for _, f in ipairs(ALL_FRAMES) do
         if f.__events and f.__events[event] and f.__scripts.OnEvent then f.__scripts.OnEvent(f, event, ...) end

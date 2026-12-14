@@ -27,6 +27,8 @@
 --       added = time(), have = true,   when it went on the list; already owned
 --       name, i, q                     as in drops
 --       ah = 12345,                    auction price in copper (Auctionator, TSM, ...), when known
+--       tt = { { left, "rrggbb" [, right, "rrggbb"] }, ... }   the item's tooltip in `locale`
+--                                      (also on drops), up to 40 lines of 160 characters
 --     } },
 --   } },
 -- }
@@ -80,6 +82,89 @@ end
 -- may not be there yet: then the game is asked for it and the file is written
 -- again once it comes.
 local pendingNames = false
+-- The item's tooltip as the game shows it, for the site's hover tooltips:
+-- { { left, "rrggbb" }, { left, "rrggbb", right, "rrggbb" }, ... }; nil until
+-- the game has the item. Kept per session (the text doesn't change).
+local tooltips = {}
+local scanTip
+local MAX_LINES, MAX_TEXT = 40, 160
+
+local function Hex(r, g, b)
+    r, g, b = tonumber(Plain(r)), tonumber(Plain(g)), tonumber(Plain(b))
+    if not (r and g and b) then return "ffffff" end
+    local function c(v) return math.max(0, math.min(255, math.floor(v * 255 + 0.5))) end
+    return ("%02x%02x%02x"):format(c(r), c(g), c(b))
+end
+
+local function ColorHex(color)
+    if type(color) ~= "table" then return "ffffff" end
+    if color.GetRGB then return Hex(color:GetRGB()) end
+    return Hex(color.r, color.g, color.b)
+end
+
+local function Clip(text)
+    text = Plain(text)
+    if type(text) ~= "string" or text == "" then return nil end
+    if #text > MAX_TEXT then text = text:sub(1, MAX_TEXT) end
+    return text
+end
+
+local function TooltipLines(id)
+    local lines = {}
+    -- The game's tooltip data (no frame needed)
+    if C_TooltipInfo and C_TooltipInfo.GetItemByID then
+        local ok, data = pcall(C_TooltipInfo.GetItemByID, id)
+        if ok and type(data) == "table" and type(data.lines) == "table" then
+            for _, line in ipairs(data.lines) do
+                local left = Clip(line.leftText)
+                if left then
+                    local row = { left, ColorHex(line.leftColor) }
+                    local right = Clip(line.rightText)
+                    if right then row[3], row[4] = right, ColorHex(line.rightColor) end
+                    lines[#lines + 1] = row
+                    if #lines >= MAX_LINES then break end
+                end
+            end
+            return lines
+        end
+    end
+    -- Older clients: a hidden tooltip, read line by line
+    if not (CreateFrame and WorldFrame) then return lines end
+    if not scanTip then
+        scanTip = CreateFrame("GameTooltip", "GearShareScanTip", nil, "GameTooltipTemplate")
+    end
+    scanTip:SetOwner(WorldFrame, "ANCHOR_NONE")
+    scanTip:ClearLines()
+    pcall(scanTip.SetHyperlink, scanTip, "item:" .. id)
+    for i = 1, math.min(scanTip:NumLines() or 0, MAX_LINES) do
+        local l, r = _G["GearShareScanTipTextLeft" .. i], _G["GearShareScanTipTextRight" .. i]
+        local left = l and Clip(l:GetText())
+        if left then
+            local row = { left, Hex(l:GetTextColor()) }
+            local right = r and r:IsShown() and Clip(r:GetText())
+            if right then row[3], row[4] = right, Hex(r:GetTextColor()) end
+            lines[#lines + 1] = row
+        end
+    end
+    scanTip:Hide()
+    return lines
+end
+
+local function Tooltip(id, name)
+    if tooltips[id] then return tooltips[id] end
+    if not name then return nil end   -- the game hasn't sent the item yet
+    local ok, lines = pcall(TooltipLines, id)
+    if not ok or type(lines) ~= "table" or #lines == 0 then return nil end
+    -- Still loading: the first line isn't the item's name yet
+    if lines[1][1] ~= name and not lines[1][1]:find(name, 1, true) then
+        pendingNames = true
+        return nil
+    end
+    tooltips[id] = lines
+    return lines
+end
+F.Tooltip = Tooltip
+
 local function ItemFields(e, id)
     local name, icon, quality
     if C_Item and C_Item.GetItemNameByID then name = C_Item.GetItemNameByID(id) end
@@ -98,6 +183,7 @@ local function ItemFields(e, id)
         if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
     end
     e.i, e.q = icon, quality
+    e.tt = Tooltip(id, e.name)
     return e
 end
 

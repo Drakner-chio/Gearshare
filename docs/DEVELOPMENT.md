@@ -82,6 +82,10 @@ set to all classes and slots first. One instance per 0.05 s. Result in `GearShar
 (`Journal.Source`), used by `Wish.SourceOf` after own drops and before Foreverline. Goes to Foreverline
 as `journal = { scanned, locale, items = { [itemID] = { iid, eid, instance, boss } } }`.
 
+Drops and wished items also carry `tt` (0.6.1): the item's tooltip lines `{ left, "rrggbb", right, "rrggbb" }`
+from `C_TooltipInfo.GetItemByID` (fallback: hidden `GearShareScanTip`), at most 40 lines of 160 characters,
+empty lines left out, cached per session, only once the first line is the item's name.
+
 Wished items also carry `ah` (copper) from `Foreverline.Price` (Auctionator, TSM DBMinBuyout/DBMarket,
 Auctioneer, AHAtlas, Hammerprice – Craftline's order).
 

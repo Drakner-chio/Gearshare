@@ -1,5 +1,9 @@
 # GearShare
 
+## v0.6.1
+
+- Internal changes for our group's companion tools. Nothing changes for you in the game.
+
 ## v0.6.0
 
 - **`/gs journal` reads the game's dungeon journal:** every instance, boss and its loot, once, in

@@ -346,6 +346,14 @@ check(me.items[130] and me.items[130].from == "gs" and me.items[130].instance ==
     "a wished item with where it comes from")
 check(me.items[123] and me.items[123].from == "ofa", "OneForAll's wishes marked as such")
 check(me.items[130].name == "Boots", "wishes with their name too")
+local tt = me.items[130].tt
+check(tt and tt[1][1] == "Boots" and tt[1][2] == "0070dd", "and their tooltip: the name in its colour")
+check(tt[2][3] == "Plate" and tt[2][4] == "ffffff", "right-hand text too")
+check(#tt == 3 and #tt[3][1] == 160 and tt[3][2] == "1eff00", "empty lines left out, long ones cut")
+check(drop.tt and drop.tt[1][1] == "New Ring", "drops carry the tooltip as well")
+NOT_LOADED[141] = true
+check(FL.Tooltip(141, nil) == nil, "an item still loading: no tooltip yet")
+NOT_LOADED[141] = nil
 NOT_LOADED[130] = true
 local fresh = FL.Write().wishlists["Alex-MyRealm"].items[130]
 check(fresh.name == nil, "a name the game hasn't sent yet: left out")
