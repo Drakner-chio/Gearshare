@@ -154,6 +154,7 @@ local function Help()
     print("  /gs clear  – " .. L["empty the loot window"])
     print("  /gs test  – " .. L["a made-up drop with made-up members, to try the window"])
     print("  /gs wish [item]  – " .. L["your wishlist; with an item: on/off the list"])
+    print("  /gs journal  – " .. L["read the game's dungeon journal: where items drop"])
     print("  /gs options  – " .. L["settings: size, minimap button, ..."])
     print("  /gs minimap on|off  – " .. L["show or hide the minimap button"])
 end
@@ -193,6 +194,8 @@ SlashCmdList.GEARSHARE = function(msg)
         else
             ns.WishWindow:Toggle()
         end
+    elseif cmd == "journal" then
+        ns.Journal.Scan()
     elseif cmd == "options" or cmd == "config" or cmd == "settings" then
         ns.Options:Toggle()
     elseif cmd == "minimap" then

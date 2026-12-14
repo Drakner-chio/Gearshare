@@ -71,6 +71,20 @@ worn in the slot, like Pawn's values.
 merges it with OneForAll's list for the window and Foreverline (`from = "naowh"`, `rank`).
 Switch `GearShareDB.useNaowh`. Naowh picks don't set `wish` in verdicts (they show as BiS already).
 
+## Dungeon journal (0.6.0, Journal.lua)
+
+`/gs journal`: `EJ_GetNumTiers`/`EJ_SelectTier`/`EJ_GetInstanceByIndex(i, raid)` → every instance once
+(by journal ID), `EJ_SelectInstance`, `EJ_GetInstanceInfo` (10th value = instance map ID, as
+GetInstanceInfo's 8th), `EJ_GetEncounterInfoByIndex` (3rd = journal encounter ID, 7th = encounter ID as
+in ENCOUNTER_END), `EJ_SelectEncounter`, `C_EncounterJournal.GetLootInfoByIndex(k).itemID`. Loot filter
+set to all classes and slots first. One instance per 0.05 s. Result in `GearShareDB.journal`
+(`instances = { { jid, iid, name, raid, bosses = { { jeid, eid, name, items } } } }`), indexed by item
+(`Journal.Source`), used by `Wish.SourceOf` after own drops and before Foreverline. Goes to Foreverline
+as `journal = { scanned, locale, items = { [itemID] = { iid, eid, instance, boss } } }`.
+
+Wished items also carry `ah` (copper) from `Foreverline.Price` (Auctionator, TSM DBMinBuyout/DBMarket,
+Auctioneer, AHAtlas, Hammerprice – Craftline's order).
+
 ## OneForAll
 
 OneForAll keeps its namespace private and handles its own item clicks, so GearShare reads

@@ -14,6 +14,8 @@
 --     n = 3, t = 1796680000,           times seen, time() last seen
 --     name = "...", i = 133071, q = 3, the item's name in `locale`, icon file ID, quality (when known)
 --   } },
+--   journal = { scanned = time(), locale, items = { [itemID] = { iid, eid, instance, boss } } },
+--                                      what the game's dungeon journal says drops where (/gs journal)
 --   wishlists = { ["<name>-<realm>"] = {   one per character that shares its wishlist
 --     name, realm, class = "WARRIOR", faction = "Horde", updated = time(),
 --     items = { [itemID] = {
@@ -24,6 +26,7 @@
 --       profession = "...",            or the profession that makes it
 --       added = time(), have = true,   when it went on the list; already owned
 --       name, i, q                     as in drops
+--       ah = 12345,                    auction price in copper (Auctionator, TSM, ...), when known
 --     } },
 --   } },
 -- }
@@ -98,8 +101,46 @@ local function ItemFields(e, id)
     return e
 end
 
+-- Auction price in copper from whichever auction addon is there (the same ones
+-- Craftline asks); nil without one or without a price
+function F.Price(id)
+    local link = "item:" .. id
+    local function try(fn, ...)
+        local ok, v = pcall(fn, ...)
+        v = ok and tonumber(Plain(v))
+        return v and v > 0 and math.floor(v + 0.5) or nil
+    end
+    local A = rawget(_G, "Auctionator")
+    if A and A.API and A.API.v1 and A.API.v1.GetAuctionPriceByItemID then
+        local p = try(A.API.v1.GetAuctionPriceByItemID, "GearShare", id)
+        if p then return p end
+    end
+    local TSM = rawget(_G, "TSM_API")
+    if TSM and TSM.GetCustomPriceValue then
+        local p = try(TSM.GetCustomPriceValue, "DBMinBuyout", "i:" .. id) or try(TSM.GetCustomPriceValue, "DBMarket", "i:" .. id)
+        if p then return p end
+    end
+    local Auc = rawget(_G, "AucAdvanced")
+    if Auc and Auc.API and Auc.API.GetMarketValue then
+        local p = try(Auc.API.GetMarketValue, link)
+        if p then return p end
+    end
+    local atlas = rawget(_G, "AHAtlas_GetPrice")
+    if atlas then
+        local p = try(atlas, id)
+        if p then return p end
+    end
+    local H = rawget(_G, "Hammerprice")
+    if H and H.GetPrice then
+        local p = try(H.GetPrice, id)
+        if p then return p end
+    end
+    return nil
+end
+
 local function SourceFields(e, src)
-    if not src then return e end
+    -- what came from Foreverline doesn't go back up
+    if not src or src.foreverline then return e end
     if src.instance then
         e.instance, e.boss, e.iid, e.eid = src.instance, src.boss, src.iid, src.eid
     elseif src.profession then
@@ -112,8 +153,8 @@ end
 local function MyWishlist()
     local items = {}
     for id, entry in pairs(ns.Wish.List()) do
-        items[id] = ItemFields(SourceFields({ slot = entry.slot, from = "gs", added = entry.added, have = Have(id) },
-            entry.source or (ns.db.sources and ns.db.sources[id])), id)
+        items[id] = ItemFields(SourceFields({ slot = entry.slot, from = "gs", added = entry.added, have = Have(id), ah = F.Price(id) },
+            entry.source or ns.Wish.SourceOf(id)), id)
     end
     for id, e in pairs(ns.Wish.Others()) do
         if not items[id] then
@@ -123,8 +164,8 @@ local function MyWishlist()
                 local slots = ns.Gear.SlotsFor(equipLoc)
                 slot = slots and slots[1]
             end
-            items[id] = ItemFields(SourceFields({ slot = slot, from = e.from, rank = e.rank, have = Have(id) },
-                ns.db.sources and ns.db.sources[id]), id)
+            items[id] = ItemFields(SourceFields({ slot = slot, from = e.from, rank = e.rank, have = Have(id), ah = F.Price(id) },
+                ns.Wish.SourceOf(id)), id)
         end
     end
     local _, class = UnitClass("player")
@@ -152,6 +193,14 @@ function F.Write()
             end
         end
         if next(drops) then out.drops = drops end
+        local j = ns.Journal and ns.Journal.Data()
+        if j then
+            local items = {}
+            for id, s in pairs(ns.Journal.Index()) do
+                items[id] = { iid = s.iid, eid = s.eid, instance = s.instance, boss = s.boss }
+            end
+            if next(items) then out.journal = { scanned = j.scanned, locale = j.locale, items = items } end
+        end
     end
 
     -- Other characters' wishlists stay as they were written by them
@@ -168,7 +217,7 @@ function F.Write()
     end
     if next(lists) then out.wishlists = lists end
 
-    if out.drops or out.wishlists then db.foreverline = out else db.foreverline = nil end
+    if out.drops or out.wishlists or out.journal then db.foreverline = out else db.foreverline = nil end
     return db.foreverline
 end
 

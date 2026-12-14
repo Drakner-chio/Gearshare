@@ -323,6 +323,48 @@ function EJ_GetEncounterInfo() return JOURNAL and JOURNAL.boss end
 C_Item.GetItemCount = function(id) return HAVE and HAVE[id] or 0 end
 function time() return 1000 end
 
+---------------------------------------------------------------------------
+-- The game's dungeon journal: EJ_DATA = { tiers = { { dungeons = { inst }, raids = { inst } } } },
+-- inst = { jid, name, map, bosses = { { jeid, eid, name, items = { ids } } } }
+---------------------------------------------------------------------------
+EJ_DATA = { tiers = {} }
+local ejTier, ejInst, ejBoss
+function EJ_GetNumTiers() return #EJ_DATA.tiers end
+function EJ_SelectTier(i) ejTier = EJ_DATA.tiers[i] end
+function EJ_GetInstanceByIndex(i, raid)
+    local list = ejTier and (raid and ejTier.raids or ejTier.dungeons) or {}
+    local inst = list[i]
+    if inst then return inst.jid, inst.name end
+end
+local function FindInst(jid)
+    for _, t in ipairs(EJ_DATA.tiers) do
+        for _, l in ipairs({ t.dungeons or {}, t.raids or {} }) do
+            for _, inst in ipairs(l) do if inst.jid == jid then return inst end end
+        end
+    end
+end
+function EJ_SelectInstance(jid) ejInst = FindInst(jid) end
+function EJ_GetInstanceInfo(jid)
+    local inst = FindInst(jid)
+    if not inst then return JOURNAL and JOURNAL.instance end
+    return inst.name, "", 0, 0, 0, 0, 0, "", false, inst.map
+end
+function EJ_GetEncounterInfoByIndex(i, jid)
+    local inst = FindInst(jid)
+    local b = inst and inst.bosses[i]
+    if b then return b.name, "", b.jeid, 0, "", jid, b.eid, 0 end
+end
+function EJ_SelectEncounter(jeid)
+    ejBoss = nil
+    for _, b in ipairs(ejInst and ejInst.bosses or {}) do if b.jeid == jeid then ejBoss = b end end
+end
+EJ_LOOT_FILTER = nil
+function EJ_SetLootFilter(a, b) EJ_LOOT_FILTER = { a, b } end
+C_EncounterJournal = {
+    GetNumLoot = function() return ejBoss and #ejBoss.items or 0 end,
+    GetLootInfoByIndex = function(i) local id = ejBoss and ejBoss.items[i]; return id and { itemID = id } end,
+}
+
 function FireEvent(event, ...)
     for _, f in ipairs(ALL_FRAMES) do
         if f.__events and f.__events[event] and f.__scripts.OnEvent then f.__scripts.OnEvent(f, event, ...) end

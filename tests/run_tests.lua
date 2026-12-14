@@ -423,6 +423,50 @@ NaowhForever = nil
 FAKE_TIME = FAKE_TIME + 5
 
 ---------------------------------------------------------------------------
+STEP("the game's dungeon journal")
+local J = ns.Journal
+check(Wish.SourceOf(141) == nil, "an item nobody knows the origin of")
+EJ_DATA = { tiers = {
+    { dungeons = {
+        { jid = 63, name = "The Deadmines", map = 36, bosses = {
+            { jeid = 89, eid = 1144, name = "Sneed", items = { 130, 141 } },
+            { jeid = 90, eid = 1145, name = "Edwin VanCleef", items = { 142 } } } },
+        { jid = 64, name = "Shadowfang Keep", map = 33, bosses = {} } },
+      raids = { { jid = 741, name = "Molten Core", map = 409, bosses = { { jeid = 1, eid = 663, name = "Lucifron", items = { 102 } } } } } },
+    { dungeons = { { jid = 63, name = "The Deadmines", map = 36, bosses = {} } } },
+} }
+SlashCmdList.GEARSHARE("journal")
+RunTimers(5)
+check(logHas("Journal read: 3 instances, 3 bosses, 4 items."), "read every instance once, raids too")
+check(EJ_LOOT_FILTER and EJ_LOOT_FILTER[1] == 0, "loot of every class")
+local js = Wish.SourceOf(141)
+check(js and js.instance == "The Deadmines" and js.boss == "Sneed" and js.iid == 36 and js.eid == 1144 and js.journal,
+    "the journal says where it drops")
+check(Wish.SourceOf(112).instance == "Shadowfang Keep", "what the group saw drop comes first")
+local jout = FL.Write()
+check(jout.journal and jout.journal.items[142].boss == "Edwin VanCleef" and jout.journal.items[102].iid == 409, "and goes to Foreverline")
+check(jout.journal.items[112] == nil, "only what the journal knows")
+ns.db.shareDrops = false
+check(FL.Write().journal == nil, "not with drops switched off")
+ns.db.shareDrops = true
+-- an empty journal
+EJ_DATA = { tiers = { { dungeons = { { jid = 5, name = "Empty Place", map = 1, bosses = { { jeid = 2, eid = 3, name = "Nobody", items = {} } } } } } } }
+SlashCmdList.GEARSHARE("journal")
+RunTimers(5)
+check(logHas("no loot for these instances"), "says when the journal has no loot")
+check(Wish.SourceOf(141) == nil, "and the old reading is gone")
+
+---------------------------------------------------------------------------
+STEP("auction prices for wishes")
+check(FL.Price(130) == nil, "no auction addon: no price")
+Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(caller, id) return id == 130 and 54321 or nil end } } }
+check(FL.Price(130) == 54321, "Auctionator's price")
+TSM_API = { GetCustomPriceValue = function(src, s) return s == "i:123" and 999 or nil end }
+check(FL.Price(123) == 999, "TSM when Auctionator has none")
+check(FL.Write().wishlists["Alex-MyRealm"].items[130].ah == 54321, "wishes go up with their price")
+Auctionator, TSM_API = nil, nil
+
+---------------------------------------------------------------------------
 STEP("posting the ranking")
 CHAT = {}
 Loot:Announce(d)

@@ -156,6 +156,9 @@ function W.SourceOf(itemID)
     if e and e.source then return e.source end
     local learned = ns.db and ns.db.sources and ns.db.sources[itemID]
     if learned then return learned end
+    -- the game's dungeon journal (/gs journal)
+    local journal = ns.Journal and ns.Journal.Source(itemID)
+    if journal then return journal end
     -- what the group saw drop, from Foreverline
     return ns.Foreverline and ns.Foreverline.Source(itemID)
 end

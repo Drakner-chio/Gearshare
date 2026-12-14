@@ -135,4 +135,13 @@ ns.TRANSLATIONS.deDE = {
     ["On your BiS list (Naowh)"] = "Auf deiner BiS-Liste (Naowh)",
     ["From your Naowh BiS list: change it there (/nfbis)."] = "Aus deiner Naowh-BiS-Liste: dort ändern (/nfbis).",
     ["Use Naowh's BiS list too"] = "Naowh-BiS-Liste mitnutzen",
+
+    -- Dungeon-Journal
+    ["read the game's dungeon journal: where items drop"] = "Dungeon-Journal des Spiels einlesen: wo Items droppen",
+    ["This game client has no dungeon journal to read."] = "Dieser Spielclient hat kein Dungeon-Journal zum Einlesen.",
+    ["Not in combat - try again afterwards."] = "Nicht im Kampf – danach nochmal versuchen.",
+    ["Close the dungeon journal first, then /gs journal again."] = "Erst das Dungeon-Journal schließen, dann nochmal /gs journal.",
+    ["Reading the dungeon journal: %d instances ..."] = "Lese das Dungeon-Journal: %d Instanzen …",
+    ["Journal read: %d instances, %d bosses, %d items."] = "Journal gelesen: %d Instanzen, %d Bosse, %d Items.",
+    ["The journal has no loot for these instances: \"where from\" stays with what the group sees drop."] = "Das Journal hat für diese Instanzen keine Beute: „Herkunft“ kommt weiter nur aus dem, was die Gruppe droppen sieht.",
 }

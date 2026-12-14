@@ -41,6 +41,7 @@ Made for **World of Warcraft: Forever**. English and German.
 | `/gs clear` | empty the loot window |
 | `/gs test` | a made-up drop with made-up members, to try it out alone |
 | `/gs wish [item]` | your wishlist; with an item: put it on or off |
+| `/gs journal` | read the game's dungeon journal once: where items drop |
 | `/gs options` | settings: which drops, window sizes, Pawn or Naowh, minimap button, … |
 | `/gs debug` | what GearShare finds of Pawn and Naowh |
 

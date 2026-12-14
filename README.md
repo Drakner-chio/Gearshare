@@ -58,6 +58,7 @@ ranking.
 | `/gs clear` | empty the loot window |
 | `/gs test` | a made-up drop with made-up members, to try the window |
 | `/gs wish [item]` | your wishlist; with an item: put it on or off |
+| `/gs journal` | read the game's dungeon journal once: where items drop |
 | `/gs options` | settings: window sizes, minimap button, lock windows, … |
 | `/gs minimap on\|off` | show or hide the minimap button |
 

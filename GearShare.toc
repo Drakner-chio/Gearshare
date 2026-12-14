@@ -24,6 +24,7 @@ Loot.lua
 LootWindow.lua
 GroupWindow.lua
 Wishlist.lua
+Journal.lua
 WishWindow.lua
 Foreverline.lua
 Options.lua
