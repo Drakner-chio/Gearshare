@@ -14,26 +14,16 @@
 
 - **Your Naowh BiS list counts as your wishlist:** with Naowh Forever's BiS List on, your picks
   (BiS and backups, per slot) show up in GearShare's wishlist window, on the tooltip ("On your BiS
-  list (Naowh)") and go to Foreverline with your wishlist. GearShare only reads them – change them
+  list (Naowh)"). GearShare only reads them – change them
   in Naowh (`/nfbis`). In the ranking they keep showing as ★ BiS. Switch in *Settings → General*.
 
 ## v0.4.1
 
-- **Foreverline is live:** the Foreverline app puts your shared drops and wishlist on
-  foreverline.de/gearshare (seen only by the group's Discord members). The settings say so now.
-- The items go up with their name, icon and quality, so the site shows them by name.
+- Internal changes for our group's companion tools. Nothing changes for you in the game.
 
 ## v0.4.0
 
-- **Ready for Foreverline** (the coming Foreverline app puts it on foreverline.de; nothing is
-  uploaded until the app is out):
-  - **Where items drop:** drops GearShare sees in a dungeon (instance and the boss killed just
-    before) are written to its saved file for the app – no names. What the whole group saw comes
-    back, so "Where from: not known yet" fills in on its own.
-  - **Wishlists for the group:** each character's wishlist (with where the items come from)
-    goes up for the group's planning page, seen only by members of the group's Discord. Items
-    others want show on the tooltip ("Also wished by: …").
-  - Both can be switched off in *Settings → Foreverline* (the wishlist per character).
+- Internal changes for our group's companion tools. Nothing changes for you in the game.
 
 ## v0.3.1
 
