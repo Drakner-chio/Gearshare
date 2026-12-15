@@ -104,6 +104,9 @@ function J.Scan()
         return
     end
     scanning = true
+    -- The journal's data may only be there once the game's journal addon is loaded
+    local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+    if load then pcall(load, "Blizzard_EncounterJournal") end
     -- Loot for every class and slot, not only mine
     if EJ_SetLootFilter then pcall(EJ_SetLootFilter, 0, 0) end
     if C_EncounterJournal.SetSlotFilter and Enum and Enum.ItemSlotFilterType then
@@ -124,7 +127,7 @@ function J.Scan()
             end
         end
     end
-    ns.Print("Reading the dungeon journal: %d instances ...", #todo)
+    ns.Print("Reading the dungeon journal: %d tiers, %d instances ...", EJ_GetNumTiers() or 0, #todo)
     local out = {}
     local step = 0
     local function Next()
