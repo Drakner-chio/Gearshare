@@ -20,7 +20,7 @@
 --     name, realm, class = "WARRIOR", faction = "Horde", updated = time(),
 --     items = { [itemID] = {
 --       slot = 1,                      inventory slot it goes into
---       from = "gs" | "naowh" | "ofa", GearShare's list, Naowh's BiS list or OneForAll's
+--       from = "gs" | "naowh",         GearShare's list or Naowh's BiS list
 --       rank = 1,                      for "naowh": 1 = BiS, 2 = second pick ...
 --       iid, eid, instance, boss,      where from, when known
 --       profession = "...",            or the profession that makes it

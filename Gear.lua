@@ -290,7 +290,7 @@ end
 --   slot    the slot it would go into
 --   reason  for "X": "need" (can't roll need) or "armor" (not for you)
 --   bis     its rank on my Naowh BiS list (1 = BiS), or nil
---   wish    1 when it's on my wishlist (GearShare's or OneForAll's), or nil
+--   wish    1 when it's on my wishlist (GearShare's), or nil (Naowh picks show as bis), or nil
 ---------------------------------------------------------------------------
 function G.Evaluate(link, canNeed)
     local equipLoc = G.EquipLoc(link)

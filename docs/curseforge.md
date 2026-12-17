@@ -10,7 +10,7 @@
 - **No Pawn score?** Then the item level decides (many trinkets)
 - **Naowh Forever:** drops on someone's Naowh BiS list get a ★ in the ranking, and Naowh's Stat Weights can rate drops instead of Pawn
 - **Post** the ranking to party or raid chat with one click
-- **Wishlist** (`/gs wish`): Ctrl+Alt+click any item, or hover it and press your GearShare key – grouped by instance and boss; your Naowh BiS list (BiS and second picks) and OneForAll's wishlist count too. Wished drops get a ★ in everyone's ranking
+- **Wishlist** (`/gs wish`): Ctrl+Alt+click any item, or hover it and press your GearShare key – grouped by instance and boss; your Naowh BiS list (BiS and second picks) counts too. Wished drops get a ★ in everyone's ranking
 - **Group gear** (`/gs gear`): everyone's gear slot by slot, with each player's weakest slots marked
 - **Your settings** (`/gs options`): from which quality on drops show up, window sizes, rate with Pawn or Naowh, minimap button
 
@@ -28,7 +28,7 @@ Made for **World of Warcraft: Forever**. English and German.
 
 - **Everyone in the group** needs GearShare – it's the group's addons that talk to each other.
 - **Pawn** is strongly recommended (optional). Without it, item level is used.
-- Optional: **Naowh Forever** (BiS stars, its BiS list as a wishlist, its stat weights) and **OneForAll** (its wishlist counts too).
+- Optional: **Naowh Forever** (BiS stars, its BiS list as a wishlist, its stat weights).
 
 ## Commands
 

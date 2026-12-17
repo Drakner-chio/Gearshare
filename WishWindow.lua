@@ -1,6 +1,6 @@
 -- GearShare: the wishlist window (/gs wish). Grouped by where the items come
 -- from (instance and boss, profession, unknown), each group by slot. Items of
--- OneForAll's wishlist are listed too, marked, and are removed in OneForAll.
+-- your Naowh BiS list are listed too, marked, and are changed in Naowh.
 
 local ADDON, ns = ...
 local L, T = ns.L, ns.Theme
@@ -101,9 +101,7 @@ local function NewRow()
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local _, link = ItemInfo(self.item.id)
         if link then GameTooltip:SetHyperlink(link) else GameTooltip:SetText("item " .. self.item.id) end
-        if self.item.from == "ofa" then
-            GameTooltip:AddLine(L["From OneForAll's wishlist: remove it there (Armory > Gear Planner)."], C.muted[1], C.muted[2], C.muted[3], true)
-        elseif self.item.from == "naowh" then
+        if self.item.from == "naowh" then
             GameTooltip:AddLine(L["From your Naowh BiS list: change it there (/nfbis)."], C.muted[1], C.muted[2], C.muted[3], true)
         end
         GameTooltip:Show()
@@ -150,8 +148,7 @@ local function Paint()
             r.icon:Show()
             r.bg:SetColorTexture(0, 0, 0, 0)
             local mark = Have(line.id) and ("  |cff5cd97a" .. L["you have it"] .. "|r") or ""
-            local ofa = line.from == "ofa" and "  |cff8a909b(OneForAll)|r"
-                or line.from == "naowh" and ("  |cffff8a1a" .. (line.rank == 1 and "BiS" or L["%d. pick"]:format(line.rank or 2)) .. "|r |cff8a909b(Naowh)|r")
+            local ofa = line.from == "naowh" and ("  |cffff8a1a" .. (line.rank == 1 and "BiS" or L["%d. pick"]:format(line.rank or 2)) .. "|r |cff8a909b(Naowh)|r")
                 or ""
             r.text:SetText("|cff" .. hex .. (name or ("item " .. line.id)) .. "|r" .. ofa .. mark)
             r.slot:SetText(line.slot and ns.Gear.SLOT_NAME[line.slot] and L[ns.Gear.SLOT_NAME[line.slot]] or "")
@@ -173,7 +170,7 @@ local function Create()
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta * 3; Paint() end)
 
-    empty = T.Text(body, "Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). OneForAll's wishlist and your Naowh BiS list show up here by themselves.", 12, C.muted)
+    empty = T.Text(body, "Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). Your Naowh BiS list shows up here by itself.", 12, C.muted)
     empty:SetPoint("TOPLEFT", 4, -4)
     empty:SetWidth(WIDTH - 28)
     empty:SetWordWrap(true)

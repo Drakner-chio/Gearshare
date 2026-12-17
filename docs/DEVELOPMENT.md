@@ -9,7 +9,7 @@
 | `Comm.lua` | addon messages (queue that waits for the end of combat and retries) |
 | `Loot.lua` | drops, verdicts, the ranking, posting to chat, `/gs test` |
 | `LootWindow.lua`, `GroupWindow.lua` | the two windows |
-| `Wishlist.lua` | the wishlist (`GearShareCharDB.wish`), Ctrl+Alt+click, key binding, tooltip line, OneForAll's wishlist, where items come from |
+| `Wishlist.lua` | the wishlist (`GearShareCharDB.wish`), Ctrl+Alt+click, key binding, tooltip line, Naowh's BiS list, where items come from |
 | `WishWindow.lua` | the wishlist window |
 | `Bindings.xml` | the key binding "item under the mouse" |
 | `Options.lua` | settings window, minimap button, entry in the game's AddOns settings |
@@ -52,7 +52,7 @@ worn in the slot, like Pawn's values.
   `Foreverline.lua`: `drops[itemID] = { iid, eid, instance, boss, n, t }` (only drops really seen,
   `db.sources[id].seen`; `iid` = GetInstanceInfo's 8th value, `eid` = ENCOUNTER_END's encounter ID,
   both language-free) and `wishlists["<name>-<realm>"] = { name, realm, class, faction, updated,
-  items[itemID] = { slot, from = "gs"|"ofa", iid, eid, instance, boss | profession, added, have } }`.
+  items[itemID] = { slot, from = "gs"|"naowh", iid, eid, instance, boss | profession, added, have } }`.
   Each character writes only its own entry; the others stay.
 - Switches: `GearShareDB.shareDrops` (account), `GearShareCharDB.shareWish` (character).
 - Back in: `ForeverlineData.gearshare = { drops = { [itemID] = { iid, eid, instance = {<locale> = name},
@@ -68,7 +68,7 @@ worn in the slot, like Pawn's values.
 
 `Wish.Naowh()` reads `NaowhForever.BiS.Lists.List()` (the active list: `slots[slot] = itemID` = BiS,
 `extra[slot] = { itemID, ... }` = backups) while `NaowhForever.BiS.On()`; cached 2 s. `Wish.Others()`
-merges it with OneForAll's list for the window and Foreverline (`from = "naowh"`, `rank`).
+is used for the window and Foreverline (`from = "naowh"`, `rank`).
 Switch `GearShareDB.useNaowh`. Naowh picks don't set `wish` in verdicts (they show as BiS already).
 
 ## Dungeon journal (0.6.0, Journal.lua)
@@ -89,18 +89,12 @@ empty lines left out, cached per session, only once the first line is the item's
 Wished items also carry `ah` (copper) from `Foreverline.Price` (Auctionator, TSM DBMinBuyout/DBMarket,
 Auctioneer, AHAtlas, Hammerprice – Craftline's order).
 
-## OneForAll
-
-OneForAll keeps its namespace private and handles its own item clicks, so GearShare reads
-only its saved wishlist (`OneForAllCharDB.wishlist`, `[itemID] = true`) and never writes it.
-The key binding works in its windows because they show normal item tooltips.
-
 ## Releasing
 
 The same as Gatherline: **Actions → Release → Run workflow** with a version like
 `0.1.0` or `0.1.0-beta1`. Before the first CurseForge upload, put
 `## X-Curse-Project-ID: …` into `GearShare.toc` and the `CF_API_KEY` secret into
-the repo. The optional dependencies on CurseForge (Pawn, Naowh Forever, OneForAll) come from
+the repo. The optional dependencies on CurseForge (Pawn, Naowh Forever) come from
 `.pkgmeta` with every release; GearShare has no required ones.
 
 ## Tests

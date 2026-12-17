@@ -1,5 +1,10 @@
 # GearShare
 
+## v0.6.2
+
+- OneForAll is no longer supported: its wishlist no longer counts as yours (the switch is gone).
+  Your GearShare wishlist and your Naowh BiS list stay as they are.
+
 ## v0.6.1
 
 - Internal changes for our group's companion tools. Nothing changes for you in the game.

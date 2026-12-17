@@ -295,13 +295,6 @@ check(Wish.SourceOf(112) == nil, "where from: not known")
 -- tooltip line
 check(ShowTooltipFor(bootsLink):find("On your wishlist (GearShare)", 1, true), "a line on the tooltip")
 check(not ShowTooltipFor(MakeLink("item:101")):find("wishlist", 1, true), "not on items off the list")
--- OneForAll's wishlist counts too
-OneForAllCharDB = { wishlist = { [123] = true, ["ench:1"] = true } }
-check(Wish.On(123) == "ofa", "OneForAll's wishlist counts")
-check(ShowTooltipFor(MakeLink("item:123")):find("(OneForAll)", 1, true), "and says so on the tooltip")
-ns.db.useOneForAll = false
-check(not Wish.On(123), "unless switched off")
-ns.db.useOneForAll = true
 -- it's in my verdict and in everyone's ranking
 check(eval(130).wish == 1 and eval(101).wish == nil, "verdicts say wish")
 SENT = {}
@@ -325,7 +318,7 @@ SlashCmdList.GEARSHARE("wish")
 local wt = AllText(GearShareWishFrame)
 check(GearShareWishFrame:IsShown(), "/gs wish opens the window")
 check(wt:find("THE DEADMINES  ·  SNEED", 1, true) and wt:find("SHADOWFANG KEEP  ·  ARUGAL", 1, true), "grouped by instance and boss")
-check(wt:find("Boots", 1, true) and wt:find("New Ring", 1, true) and wt:find("Big Shield", 1, true) and wt:find("(OneForAll)", 1, true), "mine and OneForAll's")
+check(wt:find("Boots", 1, true) and wt:find("New Ring", 1, true), "my wishes")
 SlashCmdList.GEARSHARE("wish " .. MakeLink("item:112::::::::30:71"))
 check(not Wish.On(112), "/gs wish [item]: off again")
 check(not AllText(GearShareWishFrame):find("Shadowfang", 1, true), "and the window follows")
@@ -344,7 +337,6 @@ local me = out.wishlists["Alex-MyRealm"]
 check(me and me.name == "Alex" and me.class == "WARRIOR" and me.faction == "Horde", "my wishlist, with my character")
 check(me.items[130] and me.items[130].from == "gs" and me.items[130].instance == "The Deadmines" and me.items[130].boss == "Sneed",
     "a wished item with where it comes from")
-check(me.items[123] and me.items[123].from == "ofa", "OneForAll's wishes marked as such")
 check(me.items[130].name == "Boots", "wishes with their name too")
 local tt = me.items[130].tt
 check(tt and tt[1][1] == "Boots" and tt[1][2] == "0070dd", "and their tooltip: the name in its colour")
@@ -375,7 +367,7 @@ check(GearShareDB.foreverline.drops == nil, "drops switched off")
 ns.db.shareDrops = true
 -- nothing to share: nothing written
 local saveWish, saveSrc, saveFL = GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline
-GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline, OneForAllCharDB = {}, {}, nil, nil
+GearShareCharDB.wish, ns.db.sources, GearShareDB.foreverline = {}, {}, nil
 check(FL.LIVE, "Foreverline is live")
 check(FL.Write() == nil and GearShareDB.foreverline == nil, "nothing to share: nothing there")
 GearShareCharDB.wish, ns.db.sources = saveWish, saveSrc
@@ -399,7 +391,7 @@ SlashCmdList.GEARSHARE("wish")
 SlashCmdList.GEARSHARE("wish")
 check(AllText(GearShareWishFrame):find("BLACKFATHOM DEEPS  ·  GHAMOO-RA", 1, true), "the wishlist window groups by it")
 GearShareCharDB.wish[140] = nil
-ForeverlineData, OneForAllCharDB = nil, nil
+ForeverlineData = nil
 
 ---------------------------------------------------------------------------
 STEP("Naowh's BiS list as wishes")

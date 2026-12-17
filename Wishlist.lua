@@ -6,10 +6,9 @@
 --   chat links, character panel, the game's journal, professions, and loot
 --   addons that pass clicks on to the game, like AtlasLoot)
 --   the key binding "item under the mouse" (works over every item tooltip,
---   also in addons that keep clicks to themselves, like OneForAll)
+--   also in addons that keep clicks to themselves)
 --   /gs wish [item]
--- OneForAll's own wishlist (Armory > Gear Planner) counts too, read straight
--- from its saved data; GearShare never writes to it.
+-- Your Naowh Forever BiS list counts too, read straight from it.
 --
 -- A drop on my wishlist gets a star in everyone's ranking (field "wish" in
 -- my verdict). Where an item comes from is taken from the window I add it
@@ -28,16 +27,6 @@ local function Char()
 end
 
 function W.List() return Char().wish end
-
----------------------------------------------------------------------------
--- OneForAll's wishlist (per character, itemID = true; "ench:..." keys are enchants)
----------------------------------------------------------------------------
-function W.OneForAll()
-    if ns.db and ns.db.useOneForAll == false then return nil end
-    local db = rawget(_G, "OneForAllCharDB")
-    local list = type(db) == "table" and db.wishlist
-    return type(list) == "table" and list or nil
-end
 
 ---------------------------------------------------------------------------
 -- Naowh Forever's BiS list (your picks per slot: the BiS, then your backups),
@@ -72,31 +61,23 @@ function W.Naowh()
     return out
 end
 
--- The wishes from other addons: { [itemID] = { from = "naowh" | "ofa", slot, rank } }
+-- The wishes from other addons: { [itemID] = { from = "naowh", slot, rank } }
 function W.Others()
     local out = {}
     local naowh = W.Naowh()
     if naowh then
         for id, e in pairs(naowh) do out[id] = { from = "naowh", slot = e.slot, rank = e.rank } end
     end
-    local ofa = W.OneForAll()
-    if ofa then
-        for id in pairs(ofa) do
-            if type(id) == "number" and not out[id] then out[id] = { from = "ofa" } end
-        end
-    end
     return out
 end
 
--- "gs" (mine), "naowh" (Naowh's BiS list), "ofa" (OneForAll's) or nil
+-- "gs" (mine), "naowh" (Naowh's BiS list) or nil
 function W.On(itemID)
     itemID = tonumber(itemID)
     if not itemID then return nil end
     if W.List()[itemID] then return "gs" end
     local naowh = W.Naowh()
     if naowh and naowh[itemID] then return "naowh" end
-    local ofa = W.OneForAll()
-    if ofa and ofa[itemID] then return "ofa" end
     return nil
 end
 
@@ -271,8 +252,7 @@ local function TooltipLine(tooltip)
     local on = W.On(ns.Gear.ItemID(link))
     local c = T.C.accent
     if on then
-        local text = on == "ofa" and L["On your wishlist (OneForAll)"]
-            or on == "naowh" and L["On your BiS list (Naowh)"] or L["On your wishlist (GearShare)"]
+        local text = on == "naowh" and L["On your BiS list (Naowh)"] or L["On your wishlist (GearShare)"]
         tooltip:AddLine("|A:auctionhouse-icon-favorite:12:12|a " .. text,
             c[1], c[2], c[3])
     end
