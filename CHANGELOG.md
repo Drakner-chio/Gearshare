@@ -1,9 +1,14 @@
 # GearShare
 
-## v0.6.2
+## v0.6.3
 
 - OneForAll is no longer supported: its wishlist no longer counts as yours (the switch is gone).
   Your GearShare wishlist and your Naowh BiS list stay as they are.
+
+## v0.6.2
+
+- `/gs journal` loads the game's dungeon journal first and then tells you how many tiers and
+  instances it reads.
 
 ## v0.6.1
 
