@@ -40,6 +40,9 @@ local function Build()
         if src and src.instance then
             key = "1" .. src.instance .. "\0" .. (src.boss or "")
             label = src.instance .. (src.boss and ("  ·  " .. src.boss) or "")
+        elseif src and src.world then
+            key = "3" .. (src.zone or "")
+            label = L["World drop: %s"]:format(src.zone or "?")
         elseif src and src.profession then
             key = "2" .. src.profession
             label = L["Profession: %s"]:format(src.profession)

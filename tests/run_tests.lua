@@ -376,7 +376,8 @@ GearShareCharDB.wish, ns.db.sources = saveWish, saveSrc
 STEP("Foreverline: what comes back")
 check(Wish.SourceOf(140) == nil and not FL.HasData(), "no data addon: nothing")
 ForeverlineData = { version = 1, gearshare = {
-    drops = { [140] = { iid = 48, eid = 1, instance = { deDE = "Tiefschwarze Grotte", enUS = "Blackfathom Deeps" }, boss = { enUS = "Ghamoo-ra" } } },
+    drops = { [140] = { iid = 48, eid = 1, instance = { deDE = "Tiefschwarze Grotte", enUS = "Blackfathom Deeps" }, boss = { enUS = "Ghamoo-ra" } },
+              [141] = { instance = { enUS = "Stranglethorn Vale" }, world = true } },
     wishes = { [101] = { "Thrall", "Alex", "Jaina" } },
 } }
 local src = Wish.SourceOf(140)
@@ -390,7 +391,13 @@ GearShareCharDB.wish[140] = { slot = 13 }
 SlashCmdList.GEARSHARE("wish")
 SlashCmdList.GEARSHARE("wish")
 check(AllText(GearShareWishFrame):find("BLACKFATHOM DEEPS  ·  GHAMOO-RA", 1, true), "the wishlist window groups by it")
-GearShareCharDB.wish[140] = nil
+local w = Wish.SourceOf(141)
+check(w and w.world and w.zone == "Stranglethorn Vale" and not w.instance, "a world drop is a zone, not an instance")
+GearShareCharDB.wish[141] = { slot = 1 }
+SlashCmdList.GEARSHARE("wish")
+SlashCmdList.GEARSHARE("wish")
+check(AllText(GearShareWishFrame):find("WORLD DROP: STRANGLETHORN VALE", 1, true), "and has its own group")
+GearShareCharDB.wish[140], GearShareCharDB.wish[141] = nil, nil
 ForeverlineData = nil
 
 ---------------------------------------------------------------------------

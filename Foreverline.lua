@@ -331,6 +331,10 @@ function F.Source(itemID)
     if type(d) ~= "table" then return nil end
     local instance = Pick(d.instance)
     if not instance then return nil end
+    if d.world then
+        -- a world drop: "instance" is the zone it drops in
+        return { zone = instance, world = true, foreverline = true }
+    end
     return { instance = instance, boss = Pick(d.boss), iid = d.iid, eid = d.eid, foreverline = true }
 end
 

@@ -114,6 +114,7 @@ ns.TRANSLATIONS.deDE = {
     ["On your wishlist (GearShare)"] = "Auf deiner Wunschliste (GearShare)",
     ["Item under the mouse: on/off the wishlist"] = "Item unter der Maus: auf/von der Wunschliste",
     ["Profession: %s"] = "Beruf: %s",
+    ["World drop: %s"] = "Weltdrop: %s",
     ["Where from: not known yet"] = "Herkunft noch unbekannt",
     ["you have it"] = "hast du",
     ["Your wishlist is empty. Ctrl+Alt+click an item (bags, chat, journal, AtlasLoot, professions), or hover it and press your GearShare key (Key Bindings > AddOns). Your Naowh BiS list shows up here by itself."] = "Deine Wunschliste ist leer. Strg+Alt+Klick auf ein Item (Taschen, Chat, Journal, AtlasLoot, Berufe), oder mit der Maus darauf zeigen und deine GearShare-Taste drücken (Tastaturbelegung > AddOns). Deine Naowh-BiS-Liste erscheint hier von selbst.",
