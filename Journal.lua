@@ -127,7 +127,7 @@ function J.Scan()
             end
         end
     end
-    ns.Print("Reading the dungeon journal: %d tiers, %d instances ...", EJ_GetNumTiers() or 0, #todo)
+    ns.Print("Reading the dungeon journal: %d expansions, %d instances ...", EJ_GetNumTiers() or 0, #todo)
     local out = {}
     local step = 0
     local function Next()

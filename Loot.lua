@@ -278,7 +278,7 @@ function Loot.BisTag(r)
     if r.bis == 1 then
         out = " " .. star .. "|cffff8a1aBiS|r"
     elseif r.bis then
-        out = " " .. star .. "|cffc0c4cc" .. L["%d. pick"]:format(r.bis) .. "|r"
+        out = " " .. star .. "|cffc0c4cc" .. L["pick #%d"]:format(r.bis) .. "|r"
     end
     if r.wish then out = out .. " " .. star .. "|cff9d7bff" .. L["wish"] .. "|r" end
     return out

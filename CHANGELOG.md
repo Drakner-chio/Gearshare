@@ -1,5 +1,12 @@
 # GearShare
 
+## v0.6.5
+
+- German client: item qualities and the dungeon journal are named as in the game (white is
+  *Verbreitet*, the journal is the *Dungeonkompendium*).
+- `/gs journal` says "expansions" instead of "tiers", and backup items on a BiS list show as
+  "pick #2".
+
 ## v0.6.4
 
 - Wishlist: items that drop out in the world get their own group, "World drop: <zone>".

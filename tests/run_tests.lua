@@ -414,7 +414,7 @@ GearShareWishFrame:Hide()
 SlashCmdList.GEARSHARE("wish")
 local wn = AllText(GearShareWishFrame)
 check(wn:find("Raging Berserker's Helm", 1, true) and wn:find("BiS|r |cff8a909b(Naowh)", 1, true), "in the wishlist window, marked")
-check(wn:find("3. pick", 1, true), "with the backup's rank")
+check(wn:find("pick #3", 1, true), "with the backup's rank")
 local up = FL.Write().wishlists["Alex-MyRealm"].items[7719]
 check(up and up.from == "naowh" and up.rank == 1 and up.slot == 1, "goes to Foreverline as from = naowh")
 NAOWH_BIS_ON = false

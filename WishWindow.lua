@@ -151,7 +151,7 @@ local function Paint()
             r.icon:Show()
             r.bg:SetColorTexture(0, 0, 0, 0)
             local mark = Have(line.id) and ("  |cff5cd97a" .. L["you have it"] .. "|r") or ""
-            local ofa = line.from == "naowh" and ("  |cffff8a1a" .. (line.rank == 1 and "BiS" or L["%d. pick"]:format(line.rank or 2)) .. "|r |cff8a909b(Naowh)|r")
+            local ofa = line.from == "naowh" and ("  |cffff8a1a" .. (line.rank == 1 and "BiS" or L["pick #%d"]:format(line.rank or 2)) .. "|r |cff8a909b(Naowh)|r")
                 or ""
             r.text:SetText("|cff" .. hex .. (name or ("item " .. line.id)) .. "|r" .. ofa .. mark)
             r.slot:SetText(line.slot and ns.Gear.SLOT_NAME[line.slot] and L[ns.Gear.SLOT_NAME[line.slot]] or "")
