@@ -1,5 +1,9 @@
 # GearShare
 
+## v0.6.6
+
+- The addon now shows up in its own category in the AddOn list, together with the author's other addons.
+
 ## v0.6.5
 
 - German client: item qualities and the dungeon journal are named as in the game (white is
